@@ -2,6 +2,6 @@
   "version": "0.0.1",
   "configurations": [
     { "name": "api", "runtimeExecutable": "sh", "runtimeArgs": ["-c", "cd server && npm start"], "port": 4000 },
-    { "name": "web", "runtimeExecutable": "sh", "runtimeArgs": ["-c", "cd app && CI=1 npx expo start --web --port 8081"], "port": 8081 }
+    { "name": "web", "runtimeExecutable": "sh", "runtimeArgs": ["-c", "cd app && npx expo start --web --port 8090"], "port": 8090 }
   ]
 }

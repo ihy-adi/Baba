@@ -1,5 +1,6 @@
 import { useEffect, useRef, useCallback } from 'react';
 import { AppState } from 'react-native';
+import { fx } from '../feedback';
 
 export type Answer = { skill: string; level: number; correct: boolean; ms: number };
 export type GameResult = { answers: Answer[]; score: number; startedAt: number; endedAt: number; appBackgrounded: number };
@@ -14,8 +15,10 @@ export function useGameSession() {
   const shownAt = useRef(Date.now());
   const answers = useRef<Answer[]>([]);
   const backgrounded = useRef(0);
+  const streak = useRef(0);
 
   useEffect(() => {
+    fx.warmUp();
     const sub = AppState.addEventListener('change', (s) => { if (s !== 'active') backgrounded.current += 1; });
     return () => sub.remove();
   }, []);
@@ -23,6 +26,11 @@ export function useGameSession() {
   const markShown = useCallback(() => { shownAt.current = Date.now(); }, []);
   const record = useCallback((skill: string, level: number, correct: boolean) => {
     answers.current.push({ skill, level, correct, ms: Date.now() - shownAt.current });
+    // Game feel: sound + haptic on every answer, a bigger flourish on streak milestones.
+    streak.current = correct ? streak.current + 1 : 0;
+    if (correct && [3, 5, 10, 15, 20].includes(streak.current)) fx.streak();
+    else if (correct) fx.correct();
+    else fx.wrong();
   }, []);
   const finish = useCallback((score: number): GameResult => ({
     answers: answers.current, score, startedAt: startedAt.current, endedAt: Date.now(), appBackgrounded: backgrounded.current,

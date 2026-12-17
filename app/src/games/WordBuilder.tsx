@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { fx } from '../feedback';
 import { Bar, TopBar } from '../ui';
 import { colors, radius } from '../theme';
 import { GameProps, nextLevel, useGameSession } from './useGameSession';
@@ -120,7 +121,7 @@ export default function WordBuilder(props: GameProps) {
           <Animated.Text style={[st.emoji, { transform: [{ scale }] }]}>{word.e}</Animated.Text>
           <View style={st.slots}>
             {slots.map((id, i) => (
-              <Pressable key={i} accessibilityRole="button" onPress={() => tapSlot(i)}
+              <Pressable key={i} accessibilityRole="button" onPress={() => { fx.tap(); tapSlot(i); }}
                 style={[st.slot, { width: slotW, backgroundColor: slotColor, borderColor: id === null ? colors.primary : slotColor }]}>
                 <Text style={st.letter}>{id === null ? '' : word.tiles.find((t) => t.id === id)?.ch.toUpperCase()}</Text>
               </Pressable>
@@ -131,7 +132,7 @@ export default function WordBuilder(props: GameProps) {
             {word.tiles.map((t) => {
               const usedUp = slots.includes(t.id);
               return (
-                <Pressable key={t.id} accessibilityRole="button" onPress={() => tapTile(t.id)} disabled={usedUp || !!result}
+                <Pressable key={t.id} accessibilityRole="button" onPress={() => { fx.tap(); tapTile(t.id); }} disabled={usedUp || !!result}
                   style={({ pressed }) => [st.tile, { opacity: usedUp ? 0.25 : pressed ? 0.8 : 1 }]}>
                   <Text style={st.tileText}>{t.ch.toUpperCase()}</Text>
                 </Pressable>

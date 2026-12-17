@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { fx } from '../feedback';
 import { Bar, TopBar } from '../ui';
 import { colors } from '../theme';
 import { GameProps, nextLevel, useGameSession } from './useGameSession';
@@ -116,7 +117,7 @@ export default function MemoryGrid(props: GameProps) {
           <Text style={st.msg}>{msg}</Text>
           <View style={{ width: tile * round.n + gap * (round.n - 1), flexDirection: 'row', flexWrap: 'wrap', gap }}>
             {Array.from({ length: round.n * round.n }, (_, i) => (
-              <Pressable key={i} accessibilityRole="button" onPress={() => tap(i)} disabled={phase !== 'recall'}
+              <Pressable key={i} accessibilityRole="button" onPress={() => { fx.tap(); tap(i); }} disabled={phase !== 'recall'}
                 style={[{ width: tile, height: tile, borderRadius: 14 }, tileStyle(i)]} />
             ))}
           </View>

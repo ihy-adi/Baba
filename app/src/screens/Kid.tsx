@@ -5,6 +5,7 @@ import { api, Game, Competition } from '../api';
 import { useSession } from '../session';
 import { Screen, Card, H1, H2, Muted, Bar, Pill, Loading, Button } from '../ui';
 import { colors, subjectColor, subjectEmoji, shadow } from '../theme';
+import { useFeedbackSettings } from '../useFeedbackSettings';
 
 type Tab = 'play' | 'ranks' | 'compete';
 
@@ -13,6 +14,7 @@ export default function KidHome({ go }: { go: (r: Route) => void }) {
   const [tab, setTab] = useState<Tab>('play');
   const [home, setHome] = useState<any>(null);
   const [gate, setGate] = useState(false);
+  const [fb, setFb] = useFeedbackSettings();
 
   useEffect(() => { api('/kid/home', { token: s.childToken }).then(setHome).catch(() => s.setChild(null, null)); }, []);
   if (!home) return <Loading />;
@@ -33,6 +35,9 @@ export default function KidHome({ go }: { go: (r: Route) => void }) {
           <View style={{ alignItems: 'center', gap: 6 }}>
             <Badge text={`🔥 ${home.streak}`} />
             <Badge text={`⏳ ${home.minutesLeft}m`} />
+            <Pressable accessibilityRole="button" accessibilityLabel={fb.sound ? 'Turn sound off' : 'Turn sound on'} onPress={() => setFb({ sound: !fb.sound })}>
+              <Badge text={fb.sound ? '🔊' : '🔇'} />
+            </Pressable>
           </View>
         </View>
 

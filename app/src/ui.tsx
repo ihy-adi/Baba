@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View, ViewStyle, TextStyle, ScrollView, ActivityIndicator } from 'react-native';
 import { colors, radius, shadow } from './theme';
+import { fx } from './feedback';
 
 export function Screen({ children, bg = colors.bg, scroll = true }: { children: React.ReactNode; bg?: string; scroll?: boolean }) {
   const inner = <View style={styles.inner}>{children}</View>;
@@ -19,7 +20,7 @@ export function Button({ title, onPress, color = colors.primary, style, textStyl
   title: string; onPress: () => void; color?: string; style?: ViewStyle; textStyle?: TextStyle; disabled?: boolean; small?: boolean;
 }) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} disabled={disabled}
+    <Pressable accessibilityRole="button" onPress={() => { fx.press(); onPress(); }} disabled={disabled}
       style={({ pressed }) => [styles.btn, small && styles.btnSmall, { backgroundColor: color, opacity: disabled ? 0.5 : pressed ? 0.85 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] }, style]}>
       <Text style={[styles.btnText, small && { fontSize: 14 }, textStyle]}>{title}</Text>
     </Pressable>
@@ -47,7 +48,7 @@ export function Bar({ value, max = 100, color = colors.primary, height = 10 }: {
 
 export function Pill({ label, color = colors.primary, active = true, onPress }: { label: string; color?: string; active?: boolean; onPress?: () => void }) {
   return (
-    <Pressable onPress={onPress} style={[styles.pill, { backgroundColor: active ? color : 'transparent', borderColor: color }]}>
+    <Pressable onPress={onPress && (() => { fx.press(); onPress(); })} style={[styles.pill, { backgroundColor: active ? color : 'transparent', borderColor: color }]}>
       <Text style={{ color: active ? '#fff' : color, fontWeight: '700', fontSize: 13 }}>{label}</Text>
     </Pressable>
   );

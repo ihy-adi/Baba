@@ -4,7 +4,7 @@ What's built is a working MVP. Below is what comes next, roughly in priority ord
 
 ## Next 3 months: make it lovable
 
-- **Voice and audio for ages 4–6**: read questions aloud (TTS), phonics sounds, tap-to-hear words. Pre-readers can't use text-only games.
+- **Voice for ages 4–6 (later)**: read questions aloud, phonics sounds, tap-to-hear words. Game sound effects and haptics are already built.
 - **Handwriting practice**: trace letters and numbers on screen (react-native-skia), scored by stroke similarity.
 - **Spaced review queue**: resurface skills a child hasn't practised in a while, at rising intervals.
 - **Avatar shop with earned coins only**: cosmetic items unlocked by learning, never sold for money.

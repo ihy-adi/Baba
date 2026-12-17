@@ -5,6 +5,8 @@ import { api, Child } from '../api';
 import { useSession } from '../session';
 import { Screen, Card, Button, H1, H2, Muted, TopBar, Pill, Loading } from '../ui';
 import { colors } from '../theme';
+import { useFeedbackSettings } from '../useFeedbackSettings';
+import { hapticsSupported } from '../feedback';
 
 const REGIONS = ['India-North', 'India-South', 'India-West', 'US-West', 'US-East', 'UK', 'Singapore', 'UAE', 'Global'];
 const AVATARS = ['🦊', '🦁', '🦄', '🐼', '🐯', '🐸', '🐙', '🐲', '🦉', '🐧'];
@@ -104,10 +106,27 @@ export function ParentHome({ go }: { go: (r: Route) => void }) {
             </Card>
           ))}
           {kids.length === 0 && <Muted>Add your first child to get started.</Muted>}
+          <DeviceSettings />
           {adding ? <AddChild onDone={() => { setAdding(false); load(); }} /> : <Button title="+ Add a child" color={colors.mint} onPress={() => setAdding(true)} />}
         </View>
       )}
     </Screen>
+  );
+}
+
+function DeviceSettings() {
+  const [fb, setFb] = useFeedbackSettings();
+  return (
+    <Card>
+      <Text style={{ fontWeight: '800', color: colors.ink, marginBottom: 4 }}>Sound and vibration on this device</Text>
+      <Muted style={{ fontSize: 13, marginBottom: 10 }}>Short game sounds for right and wrong answers{hapticsSupported ? ', plus gentle vibration' : ''}. A phone on silent stays silent.</Muted>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+        <Pill label={fb.sound ? '🔊 Sound on' : '🔇 Sound off'} color={colors.primary} active={fb.sound} onPress={() => setFb({ sound: !fb.sound })} />
+        {hapticsSupported
+          ? <Pill label={fb.haptics ? '📳 Vibration on' : '📴 Vibration off'} color={colors.grape} active={fb.haptics} onPress={() => setFb({ haptics: !fb.haptics })} />
+          : <Muted style={{ fontSize: 13, alignSelf: 'center' }}>Vibration works on phones and tablets.</Muted>}
+      </View>
+    </Card>
   );
 }
 
