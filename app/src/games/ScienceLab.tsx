@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Bar, Button, TopBar } from '../ui';
 import { colors, radius } from '../theme';
+import { TypeTheAnswer } from './Correction';
 import { GameProps, nextLevel, useGameSession } from './useGameSession';
 
 type SQ = { q: string; options: string[]; answer: string; level: number; skill: string; fact: string };
@@ -123,8 +124,10 @@ export default function ScienceLab(props: GameProps) {
     setPicked(opt);
     setMsg(ok ? PRAISE[rnd(0, PRAISE.length - 1)] : `Nice try—it was ${q.answer}`);
     setHud({ score: s.score, streak: s.streak, done: s.done });
-    if (competition) timers.current.push(setTimeout(advance, 1200));
+    if (competition && ok) timers.current.push(setTimeout(advance, 1200));
   };
+
+  const wrongPick = picked !== null && picked !== q.answer;
 
   return (
     <View style={st.root}>
@@ -141,7 +144,9 @@ export default function ScienceLab(props: GameProps) {
           <Animated.View style={[st.qCard, { transform: [{ scale }] }]}>
             <Text style={st.qText}>{q.q}</Text>
           </Animated.View>
-          {cur.options.map((o, i) => {
+          {wrongPick ? (
+            <TypeTheAnswer answer={q.answer} question={q.q} explanation={`💡 Did you know? ${q.fact}`} onDone={advance} />
+          ) : cur.options.map((o, i) => {
             const state = picked === null ? 'idle' : o === q.answer ? 'right' : o === picked ? 'wrong' : 'dim';
             const bg = state === 'right' ? colors.mint : state === 'wrong' ? colors.coral : BTN[i % 4];
             return (
@@ -151,7 +156,7 @@ export default function ScienceLab(props: GameProps) {
               </Pressable>
             );
           })}
-          {picked !== null && (
+          {picked !== null && !wrongPick && (
             <View style={st.factBox}>
               <Text style={[st.msg, { color: picked === q.answer ? colors.mint : colors.primary }]}>{msg}</Text>
               <Text style={st.fact}>💡 Did you know? {q.fact}</Text>

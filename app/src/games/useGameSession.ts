@@ -28,7 +28,7 @@ export function useGameSession() {
     answers.current.push({ skill, level, correct, ms: Date.now() - shownAt.current });
     // Game feel: sound + haptic on every answer, a bigger flourish on streak milestones.
     streak.current = correct ? streak.current + 1 : 0;
-    if (correct && [3, 5, 10, 15, 20].includes(streak.current)) fx.streak();
+    if (correct && [3, 5, 10, 15, 20].includes(streak.current)) fx.streak(streak.current);
     else if (correct) fx.correct();
     else fx.wrong();
   }, []);

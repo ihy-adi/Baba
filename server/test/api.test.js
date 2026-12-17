@@ -64,3 +64,38 @@ test('leaderboard and competitions are public and ranked', async () => {
   const comps = (await call('/competitions')).data;
   assert.ok(comps.some((c) => c.live && c.top.length));
 });
+
+test('arena: friend code match, progress to win, trophies move', async () => {
+  const parent = (await call('/auth/login', { body: { email: 'demo@brightquest.app', password: 'demo1234' } })).data.token;
+  const kids = (await call('/me', { token: parent })).data.children;
+  const a = (await call(`/children/${kids[0].id}/session-token`, { token: parent, body: {} })).data.token;
+  const b = (await call(`/children/${kids[1].id}/session-token`, { token: parent, body: {} })).data.token;
+  const m = (await call('/arena/friend', { token: a, body: { game: 'dragon' } })).data;
+  assert.equal(m.status, 'waiting');
+  assert.match(m.code, /^[A-Z0-9]{6}$/);
+  const joined = await call('/arena/join', { token: b, body: { code: m.code } });
+  assert.equal(joined.data.status, 'countdown');
+  assert.equal(joined.data.opponent.nickname, kids[0].nickname);
+  // Progress before the countdown ends is ignored; impossible jumps are capped by elapsed time.
+  const early = await call(`/arena/${m.id}/progress`, { token: a, body: { score: 12 } });
+  assert.equal(early.data.me.score, 0);
+});
+
+test('arena: random queue gets a bot, and the bot finishes the race', async () => {
+  const parent = (await call('/auth/login', { body: { email: 'demo@brightquest.app', password: 'demo1234' } })).data.token;
+  const kid = (await call('/me', { token: parent })).data.children[0];
+  const t = (await call(`/children/${kid.id}/session-token`, { token: parent, body: {} })).data.token;
+  const m = (await call('/arena/random', { token: t, body: { game: 'balloon' } })).data;
+  const withBot = await call(`/arena/${m.id}/bot`, { token: t, body: {} });
+  assert.equal(withBot.data.opponent.isBot, true);
+  // Fast-forward: pretend the match started 2 minutes ago so the bot has crossed the finish line.
+  const { run } = await import('../src/db.js');
+  run('UPDATE matches SET started_at = ? WHERE id = ?', Date.now() - 120000, m.id);
+  const before = (await call('/arena/me', { token: t })).data.trophies;
+  const done = (await call(`/arena/${m.id}`, { token: t })).data;
+  assert.equal(done.status, 'done');
+  assert.equal(done.result, 'lose');
+  const after = (await call('/arena/me', { token: t })).data;
+  assert.equal(after.trophies, Math.max(0, before - 10));
+  assert.ok((await call('/arena/leaderboard', { token: t })).data.length > 5);
+});

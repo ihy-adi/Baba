@@ -28,4 +28,18 @@ Base URL: `http://localhost:4000/api`. JSON in and out. Auth header: `Authorizat
 | GET | `/regions` | – | Regions and player counts |
 | GET | `/competitions` | optional child | Current and upcoming competitions with top 10 and your rank |
 
+### Arena (child token)
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/arena/random` | `{ game: 'balloon'|'dragon' }` join a waiting player or queue; a bot joins after ~6s |
+| POST | `/arena/friend` | Create a match with a 6-letter `code` to share |
+| POST | `/arena/join` | `{ code }` join a friend's match |
+| POST | `/arena/:id/bot` | Fill a waiting match with a practice bot |
+| GET | `/arena/:id` | Poll match state (status, scores, result, trophyDelta, server `now`) |
+| POST | `/arena/:id/progress` | `{ score }` your correct answers (monotonic, rate-limited by time) |
+| POST | `/arena/:id/leave` | Cancel a waiting match |
+| GET | `/arena/me` | Trophies, tier, wins, losses, recent matches |
+| GET | `/arena/leaderboard` | Top 30 by trophies |
+
 Skills in use: `math.count`, `math.add`, `math.sub`, `math.mul`, `math.div`, `math.frac`, `read.spell`, `memory.grid`, `sci.physics`, `sci.chem`, `sci.bio`, `community.quiz`.

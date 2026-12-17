@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
-import type { Route } from '../../App';
+import { Route, useNav } from '../../App';
 import { api } from '../api';
 import { useSession } from '../session';
 import { Screen, Card, H1, H2, Muted, Bar, Stat, TopBar, Loading, Pill } from '../ui';
@@ -15,6 +15,7 @@ const MASTERY_COLOR: Record<string, string> = { New: colors.muted, Beginner: col
 
 export default function Dashboard({ go, childId }: { go: (r: Route) => void; childId: number }) {
   const s = useSession();
+  const nav = useNav();
   const [days, setDays] = useState(7);
   const [r, setR] = useState<any>(null);
   const [err, setErr] = useState('');
@@ -30,8 +31,8 @@ export default function Dashboard({ go, childId }: { go: (r: Route) => void; chi
     await api(`/children/${childId}`, { token: s.parentToken, method: 'PATCH', body: { dailyLimitMin: m } });
   };
 
-  if (err) return <Screen bg={colors.parentBg}><TopBar title="Progress" onBack={() => go({ name: 'parentHome' })} /><Text style={{ color: colors.coral }}>{err}</Text></Screen>;
-  if (!r) return <Screen bg={colors.parentBg}><TopBar title="Progress" onBack={() => go({ name: 'parentHome' })} /><Loading /></Screen>;
+  if (err) return <Screen bg={colors.parentBg}><TopBar title="Progress" onBack={nav.back} /><Text style={{ color: colors.coral }}>{err}</Text></Screen>;
+  if (!r) return <Screen bg={colors.parentBg}><TopBar title="Progress" onBack={nav.back} /><Loading /></Screen>;
 
   const maxMin = Math.max(r.child.dailyLimitMin, ...r.daily.map((d: any) => d.minutes));
   const t = r.totals, a = r.attention;
@@ -39,7 +40,7 @@ export default function Dashboard({ go, childId }: { go: (r: Route) => void; chi
 
   return (
     <Screen bg={colors.parentBg}>
-      <TopBar title="Progress report" onBack={() => go({ name: 'parentHome' })} />
+      <TopBar title="Progress report" onBack={nav.back} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 14 }}>
         <Text style={{ fontSize: 52 }}>{r.child.avatar}</Text>
         <View style={{ flex: 1 }}>

@@ -71,9 +71,14 @@ export function Loading() {
 export function TopBar({ title, onBack, right }: { title: string; onBack?: () => void; right?: React.ReactNode }) {
   return (
     <View style={styles.topbar}>
-      {onBack ? <Pressable onPress={onBack} style={styles.back}><Text style={{ fontSize: 22 }}>←</Text></Pressable> : <View style={{ width: 40 }} />}
+      {onBack ? (
+        <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={() => { fx.press(); onBack(); }} hitSlop={12}
+          style={({ pressed }) => [styles.back, pressed && { opacity: 0.7 }]}>
+          <Text style={{ fontSize: 18, fontWeight: '900', color: colors.primary }}>‹ Back</Text>
+        </Pressable>
+      ) : <View style={{ width: 84 }} />}
       <Text style={styles.topTitle} numberOfLines={1}>{title}</Text>
-      <View style={{ minWidth: 40, alignItems: 'flex-end' }}>{right}</View>
+      <View style={{ minWidth: 84, alignItems: 'flex-end' }}>{right}</View>
     </View>
   );
 }
@@ -89,6 +94,6 @@ export const styles = StyleSheet.create({
   muted: { color: colors.muted, fontSize: 15 },
   pill: { paddingVertical: 7, paddingHorizontal: 14, borderRadius: 999, borderWidth: 2, marginRight: 8, marginBottom: 8 },
   topbar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, paddingTop: 14, paddingBottom: 8 },
-  back: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: '#ffffffaa' },
+  back: { minWidth: 84, height: 44, borderRadius: 22, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff', borderWidth: 2, borderColor: colors.primarySoft },
   topTitle: { fontSize: 18, fontWeight: '800', color: colors.ink, flex: 1, textAlign: 'center' },
 });

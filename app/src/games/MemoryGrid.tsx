@@ -6,7 +6,7 @@ import { colors } from '../theme';
 import { GameProps, nextLevel, useGameSession } from './useGameSession';
 
 type Round = { n: number; lit: number[]; level: number };
-type Phase = 'show' | 'recall' | 'result';
+type Phase = 'show' | 'recall' | 'result' | 'fix';
 
 const SKILL = 'memory.grid';
 const PRAISE = ['Great memory!', 'Wow, perfect!', 'Brilliant!', 'You nailed it!'];
@@ -69,24 +69,36 @@ export default function MemoryGrid(props: GameProps) {
       Animated.spring(scale, { toValue: 1, useNativeDriver: false }),
     ]).start(); }
     else { s.streak = 0; s.wrong += 1; s.right = 0; }
-    setWrongTile(wrongIdx); setPhase('result');
-    setMsg(ok ? PRAISE[rnd(0, PRAISE.length - 1)] : 'Nice try—here is the pattern. You can do it!');
+    setWrongTile(wrongIdx);
     setHud({ score: s.score, streak: s.streak, done: s.done });
-    timers.current.push(setTimeout(() => {
-      if (s.over) return;
-      if (!competition && s.done >= total) { endGame(); return; }
-      const nl = nextLevel(s.level, s.right, s.wrong);
-      if (nl !== s.level) { s.level = nl; s.right = 0; s.wrong = 0; }
-      setTapped([]); setWrongTile(null); setRound(newRound(s.level));
-    }, ok ? 1000 : 1800));
+    if (ok) {
+      setPhase('result'); setMsg(PRAISE[rnd(0, PRAISE.length - 1)]);
+      timers.current.push(setTimeout(advance, 1000));
+    } else {
+      // Show the full pattern and make the child tap every correct tile before moving on.
+      setTapped([]); setPhase('fix'); setMsg('Tap the glowing tiles to lock it in 🔐');
+    }
+  };
+
+  const advance = () => {
+    const s = g.current;
+    if (s.over) return;
+    if (!competition && s.done >= total) { endGame(); return; }
+    const nl = nextLevel(s.level, s.right, s.wrong);
+    if (nl !== s.level) { s.level = nl; s.right = 0; s.wrong = 0; }
+    setTapped([]); setWrongTile(null); setRound(newRound(s.level));
   };
 
   const tap = (i: number) => {
-    if (phase !== 'recall' || g.current.over || tapped.includes(i)) return;
+    if ((phase !== 'recall' && phase !== 'fix') || g.current.over || tapped.includes(i)) return;
     if (round.lit.includes(i)) {
       const nt = [...tapped, i]; setTapped(nt);
-      if (nt.length === round.lit.length) settle(true, nt.length, null);
-    } else settle(false, tapped.length, i);
+      if (nt.length === round.lit.length) {
+        if (phase === 'recall') settle(true, nt.length, null);
+        else { setPhase('result'); setMsg('Locked in! 🔒'); timers.current.push(setTimeout(advance, 700)); }
+      }
+    } else if (phase === 'recall') settle(false, tapped.length, i);
+    // In 'fix' phase a wrong tap only plays the tap sound (already played by the tile press).
   };
 
   const gap = 6;
@@ -95,7 +107,10 @@ export default function MemoryGrid(props: GameProps) {
 
   const tileStyle = (i: number) => {
     const lit = round.lit.includes(i), got = tapped.includes(i);
-    if (phase === 'show') return { backgroundColor: lit ? colors.sun : colors.primarySoft, opacity: 1 };
+    if (phase === 'show' || phase === 'fix') {
+      if (got) return { backgroundColor: colors.mint, opacity: 1 };
+      return { backgroundColor: lit ? colors.sun : colors.primarySoft, opacity: 1 };
+    }
     if (got) return { backgroundColor: colors.mint, opacity: 1 };
     if (phase === 'result' && wrongTile === i) return { backgroundColor: colors.coral, opacity: 1 };
     if (phase === 'result' && lit) return { backgroundColor: colors.sun, opacity: 0.6 };
@@ -117,7 +132,7 @@ export default function MemoryGrid(props: GameProps) {
           <Text style={st.msg}>{msg}</Text>
           <View style={{ width: tile * round.n + gap * (round.n - 1), flexDirection: 'row', flexWrap: 'wrap', gap }}>
             {Array.from({ length: round.n * round.n }, (_, i) => (
-              <Pressable key={i} accessibilityRole="button" onPress={() => { fx.tap(); tap(i); }} disabled={phase !== 'recall'}
+              <Pressable key={i} accessibilityRole="button" onPress={() => { fx.tap(); tap(i); }} disabled={phase !== 'recall' && phase !== 'fix'}
                 style={[{ width: tile, height: tile, borderRadius: 14 }, tileStyle(i)]} />
             ))}
           </View>

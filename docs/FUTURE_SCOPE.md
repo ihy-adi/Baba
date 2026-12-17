@@ -18,8 +18,22 @@ What's built is a working MVP. Below is what comes next, roughly in priority ord
 - **Creator economy**: revenue share from a pool based on learning minutes (not purchases); creator analytics.
 - **Moderation pipeline**: automated text checks, then human review; age ratings; report button.
 - **Game discovery**: "because you liked…" recommendations driven by skill gaps, not only popularity.
-- **Multiplayer rooms**: real-time head-to-head math duels with friends via invite codes (WebSockets), no free text chat, emoji reactions only.
+- **Arena upgrades**: Balloon Race and Dragon Dash 1v1 (friend codes, quick match, bots, trophies) are built. Next: WebSockets or Supabase Realtime instead of 1-second polling, emoji reactions (no free chat), seasons with trophy resets, 2v2 team races.
 - **Physics and chemistry simulations**: virtual lab (mix compounds, build circuits, ramps and friction).
+
+## More game ideas (from popular classroom games)
+
+Patterns that work in widely used kids' math games ([InfiniLearn](https://www.infinilearn.com/blog/multiplayer-math-games), [Fletcher's Math](https://fletchersmath.store/blog/best-multiplayer-math-games-for-classroom-competition/), [Brighterly](https://brighterly.com/blog/math-games/)), adapted to our no-dark-patterns rules:
+
+| Idea | Inspired by | Our version |
+|---|---|---|
+| **Gold Grab** | Blooket Gold Quest | Answer to open chests; some chests let you "borrow" gold from a rival. Class-wide mode for schools. |
+| **Number Tower Defense** | Blooket Tower Defense | Correct answers build towers that stop number monsters walking a path. Great for times tables. |
+| **Rocket Relay** | Arcademics racing | 4-player race (any mix of friends and bots), same engine as Balloon Race. |
+| **Fraction Kitchen** | Blooket Cafe | Serve orders by combining fractions to make the right amount. |
+| **Treehouse builder** | Sumdog house | Spend earned (never bought) coins to build a treehouse friends can visit. |
+| **Homework mode** | Quizizz self-paced | Async challenges: beat your friend's score anytime this week. |
+| **Daily 24** | The 24 game | Use 4 numbers and + − × ÷ to make 24; one shared puzzle per day, leaderboard by time. |
 
 ## 6–12 months: schools and competitions
 

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Text, TextInput, View, Pressable, StyleSheet } from 'react-native';
-import type { Route } from '../../App';
+import { Route, useNav } from '../../App';
 import { api, Child } from '../api';
 import { useSession } from '../session';
 import { Screen, Card, Button, H1, H2, Muted, TopBar, Pill, Loading } from '../ui';
@@ -13,6 +13,7 @@ const AVATARS = ['🦊', '🦁', '🦄', '🐼', '🐯', '🐸', '🐙', '🐲',
 
 export function ParentLogin({ go }: { go: (r: Route) => void }) {
   const s = useSession();
+  const nav = useNav();
   const [mode, setMode] = useState<'login' | 'signup'>('login');
   const [email, setEmail] = useState('demo@brightquest.app');
   const [password, setPassword] = useState('demo1234');
@@ -25,13 +26,13 @@ export function ParentLogin({ go }: { go: (r: Route) => void }) {
     try {
       const r = await api(`/auth/${mode}`, { body: { email, password, name } });
       s.setParent(r.token, r.user.name);
-      go({ name: 'parentHome' });
+      nav.reset({ name: 'parentHome' });
     } catch (e: any) { setErr(e.message); } finally { setBusy(false); }
   };
 
   return (
     <Screen bg={colors.parentBg}>
-      <TopBar title="" onBack={() => go({ name: 'welcome' })} />
+      <TopBar title="" onBack={() => (nav.canGoBack ? nav.back() : nav.reset({ name: 'welcome' }))} />
       <View style={{ maxWidth: 420, width: '100%', alignSelf: 'center' }}>
         <H1 style={{ marginBottom: 6 }}>{mode === 'login' ? 'Welcome back' : 'Create your family account'}</H1>
         <Muted style={{ marginBottom: 18 }}>Parents sign in here. Kids play from a profile you hand them.</Muted>
@@ -64,6 +65,7 @@ function Field(props: React.ComponentProps<typeof TextInput> & { label: string }
 
 export function ParentHome({ go }: { go: (r: Route) => void }) {
   const s = useSession();
+  const nav = useNav();
   const [kids, setKids] = useState<Child[] | null>(null);
   const [adding, setAdding] = useState(false);
   const [err, setErr] = useState('');
@@ -78,7 +80,7 @@ export function ParentHome({ go }: { go: (r: Route) => void }) {
   const handTo = async (c: Child) => {
     const r = await api(`/children/${c.id}/session-token`, { token: s.parentToken, body: {} });
     s.setChild(r.token, r.child);
-    go({ name: 'kid' });
+    nav.reset({ name: 'kid' });
   };
 
   return (
@@ -88,7 +90,7 @@ export function ParentHome({ go }: { go: (r: Route) => void }) {
           <Muted>Parent space</Muted>
           <H1>Hi{s.parentName ? `, ${s.parentName.split(' ')[0]}` : ''} 👋</H1>
         </View>
-        <Button small title="Sign out" color={colors.muted} onPress={() => { s.setParent(null); go({ name: 'welcome' }); }} />
+        <Button small title="Sign out" color={colors.muted} onPress={() => { s.setParent(null); nav.reset({ name: 'welcome' }); }} />
       </View>
 
       {err ? <Text style={{ color: colors.coral }}>{err}</Text> : null}

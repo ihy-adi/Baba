@@ -3,6 +3,7 @@ import { Animated, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimen
 import { fx } from '../feedback';
 import { Bar, TopBar } from '../ui';
 import { colors, radius } from '../theme';
+import { TypeTheAnswer } from './Correction';
 import { GameProps, nextLevel, useGameSession } from './useGameSession';
 
 const SKILL = 'read.spell';
@@ -79,16 +80,20 @@ export default function WordBuilder(props: GameProps) {
       ]).start();
     } else { s.streak = 0; s.wrong += 1; s.right = 0; }
     setResult(ok ? 'ok' : 'bad');
-    setMsg(ok ? PRAISE[rnd(0, PRAISE.length - 1)] : `Nice try—it was ${word.w.toUpperCase()}`);
+    setMsg(ok ? PRAISE[rnd(0, PRAISE.length - 1)] : 'Nice try!');
     setHud({ score: s.score, streak: s.streak, done: s.done });
-    timers.current.push(setTimeout(() => {
-      if (s.over) return;
-      if (!competition && s.done >= total) { endGame(); return; }
-      const nl = nextLevel(s.level, s.right, s.wrong);
-      if (nl !== s.level) { s.level = nl; s.right = 0; s.wrong = 0; }
-      const w = newWord(s.level, used.current);
-      setWord(w); setSlots(Array(w.w.length).fill(null)); setResult(null); setMsg('Tap the letters in order!');
-    }, ok ? 900 : 1800));
+    // Wrong spellings wait for the child to type the word (TypeTheAnswer -> advance).
+    if (ok) timers.current.push(setTimeout(advance, 900));
+  };
+
+  const advance = () => {
+    const s = g.current;
+    if (s.over) return;
+    if (!competition && s.done >= total) { endGame(); return; }
+    const nl = nextLevel(s.level, s.right, s.wrong);
+    if (nl !== s.level) { s.level = nl; s.right = 0; s.wrong = 0; }
+    const w = newWord(s.level, used.current);
+    setWord(w); setSlots(Array(w.w.length).fill(null)); setResult(null); setMsg('Tap the letters in order!');
   };
 
   const tapTile = (id: number) => {
@@ -128,6 +133,11 @@ export default function WordBuilder(props: GameProps) {
             ))}
           </View>
           <Text style={[st.msg, { color: result === 'ok' ? colors.mint : colors.primary }]}>{msg}</Text>
+          {result === 'bad' ? (
+            <View style={{ alignSelf: 'stretch' }}>
+              <TypeTheAnswer answer={word.w.toUpperCase()} question={`Spell ${word.e}`} onDone={advance} />
+            </View>
+          ) : (
           <View style={st.tiles}>
             {word.tiles.map((t) => {
               const usedUp = slots.includes(t.id);
@@ -139,6 +149,7 @@ export default function WordBuilder(props: GameProps) {
               );
             })}
           </View>
+          )}
         </ScrollView>
       </View>
     </View>

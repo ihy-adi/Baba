@@ -3,6 +3,7 @@ import { db, run, one, now, tx } from './db.js';
 import { hashPassword } from './auth.js';
 import { updateRating } from './learning.js';
 import { pathToFileURL } from 'node:url';
+import './arena.js'; // ensures arena tables and the trophies column exist
 
 const DAY = 86400000;
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -92,7 +93,7 @@ function simulateHistory(child, games, daysBack, perDay) {
 
 export function seed() {
   tx(() => {
-    for (const t of ['competition_entries', 'competitions', 'ratings', 'sessions', 'skills', 'children', 'games', 'users']) db.exec(`DELETE FROM ${t}`);
+    for (const t of ['matches', 'competition_entries', 'competitions', 'ratings', 'sessions', 'skills', 'children', 'games', 'users']) db.exec(`DELETE FROM ${t}`);
     const pw = hashPassword('demo1234');
     const parent = Number(run('INSERT INTO users (email, pass_hash, name, role, created_at) VALUES (?,?,?,?,?)', 'demo@brightquest.app', pw, 'Demo Parent', 'parent', now()).lastInsertRowid);
     run('INSERT INTO users (email, pass_hash, name, role, created_at) VALUES (?,?,?,?,?)', 'admin@brightquest.app', pw, 'Moderator', 'admin', now());
@@ -121,6 +122,7 @@ export function seed() {
     const botIds = NAMES.map((n, i) => {
       const b = addChild(null, n, AVATARS[i % AVATARS.length], rnd(7, 15), i < 8 ? 'India-North' : REGIONS[i % REGIONS.length], true);
       simulateHistory(b, games, 6, [0, 3]);
+      run('UPDATE children SET trophies = ? WHERE id = ?', rnd(0, 520), b.id);
       return b.id;
     });
 

@@ -71,13 +71,19 @@ function buzz(kind: Buzz) {
   run().catch(() => {});
 }
 
+type FxEvent = { type: 'streak' | 'finish' | 'levelUp'; n?: number };
+const fxListeners = new Set<(e: FxEvent) => void>();
+/** Subscribe to game-feel events (used for the streak toast). */
+export function onFx(l: (e: FxEvent) => void) { fxListeners.add(l); return () => { fxListeners.delete(l); }; }
+const emit = (e: FxEvent) => fxListeners.forEach((l) => l(e));
+
 export const fx = {
   correct: () => { play('correct', 0.8); buzz('success'); },
   wrong: () => { play('wrong', 0.7); buzz('warning'); },
   tap: () => { play('tap', 0.5); buzz('light'); },
   /** Haptic only, for ordinary buttons (no sound so menus stay calm). */
   press: () => buzz('light'),
-  streak: () => { play('streak', 0.8); buzz('medium'); },
+  streak: (n?: number) => { play('streak', 0.8); buzz('medium'); emit({ type: 'streak', n }); },
   levelUp: () => { play('levelup', 0.9); buzz('heavy'); },
   finish: () => { play('finish', 0.9); buzz('success'); },
   // Preload so the first answer isn't delayed.

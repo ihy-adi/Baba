@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Bar, Button, TopBar } from '../ui';
 import { colors, radius } from '../theme';
+import { TypeTheAnswer } from './Correction';
 import { GameProps, useGameSession } from './useGameSession';
 
 type CQ = { q: string; options: string[]; answer: string; level: number };
@@ -52,6 +53,12 @@ export default function QuizGame(props: GameProps) {
   }, [competition, total, endGame]);
   useEffect(() => { if (q) markShown(); }, [i, q, markShown]);
 
+  const advance = (from: number) => {
+    if (g.current.over) return;
+    if (from + 1 >= total) { endGame(); return; }
+    setOptions(shuffle(list[from + 1].options)); setI(from + 1); setPicked(null); setMsg('');
+  };
+
   const pick = (opt: string) => {
     const s = g.current;
     if (!q || picked !== null || s.over) return;
@@ -66,13 +73,10 @@ export default function QuizGame(props: GameProps) {
       ]).start();
     } else s.streak = 0;
     setPicked(opt);
-    setMsg(ok ? PRAISE[rnd(0, PRAISE.length - 1)] : `Nice try—it was ${q.answer}`);
+    setMsg(ok ? PRAISE[rnd(0, PRAISE.length - 1)] : '');
     setHud({ score: s.score, streak: s.streak, done: s.done });
-    timers.current.push(setTimeout(() => {
-      if (s.over) return;
-      if (i + 1 >= total) { endGame(); return; }
-      setOptions(shuffle(list[i + 1].options)); setI(i + 1); setPicked(null); setMsg('');
-    }, ok ? 900 : 1700));
+    // Wrong answers wait for the child to type the answer (TypeTheAnswer -> advance).
+    if (ok) timers.current.push(setTimeout(() => advance(i), 900));
   };
 
   if (!q) {
@@ -89,6 +93,8 @@ export default function QuizGame(props: GameProps) {
     );
   }
 
+  const wrongPick = picked !== null && picked !== q.answer;
+
   return (
     <View style={st.root}>
       <View style={st.col}>
@@ -104,7 +110,9 @@ export default function QuizGame(props: GameProps) {
           <Animated.View style={[st.qCard, { transform: [{ scale }] }]}>
             <Text style={st.qText}>{q.q}</Text>
           </Animated.View>
-          {options.map((o, k) => {
+          {wrongPick ? (
+            <TypeTheAnswer answer={q.answer} question={q.q} onDone={() => advance(i)} />
+          ) : options.map((o, k) => {
             const state = picked === null ? 'idle' : o === q.answer ? 'right' : o === picked ? 'wrong' : 'dim';
             const bg = state === 'right' ? colors.mint : state === 'wrong' ? colors.coral : BTN[k % 4];
             return (

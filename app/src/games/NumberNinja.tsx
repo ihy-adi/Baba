@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Bar, TopBar } from '../ui';
 import { colors, radius } from '../theme';
+import { TypeTheAnswer } from './Correction';
 import { GameProps, nextLevel, useGameSession } from './useGameSession';
 
 type Q = { text: string; emoji?: string; options: number[]; answer: number; skill: string; level: number };
@@ -81,6 +82,15 @@ export default function NumberNinja(props: GameProps) {
     Animated.spring(scale, { toValue: 1, useNativeDriver: false }),
   ]).start();
 
+  const advance = () => {
+    const s = g.current;
+    if (s.over) return;
+    if (!competition && s.done >= total) { endGame(); return; }
+    const nl = nextLevel(s.level, s.right, s.wrong);
+    if (nl !== s.level) { s.level = nl; s.right = 0; s.wrong = 0; }
+    setQ(makeQ(s.level)); setPicked(null); setMsg('');
+  };
+
   const pick = (opt: number) => {
     const s = g.current;
     if (picked !== null || s.over) return;
@@ -90,16 +100,13 @@ export default function NumberNinja(props: GameProps) {
     if (ok) { s.streak += 1; s.right += 1; s.wrong = 0; s.score += 10 + Math.min(s.streak - 1, 5) * 2; bounce(); }
     else { s.streak = 0; s.wrong += 1; s.right = 0; }
     setPicked(opt);
-    setMsg(ok ? PRAISE[rnd(0, PRAISE.length - 1)] : `Nice try—it was ${q.answer}`);
+    setMsg(ok ? PRAISE[rnd(0, PRAISE.length - 1)] : '');
     setHud({ score: s.score, streak: s.streak, done: s.done });
-    timers.current.push(setTimeout(() => {
-      if (s.over) return;
-      if (!competition && s.done >= total) { endGame(); return; }
-      const nl = nextLevel(s.level, s.right, s.wrong);
-      if (nl !== s.level) { s.level = nl; s.right = 0; s.wrong = 0; }
-      setQ(makeQ(s.level)); setPicked(null); setMsg('');
-    }, ok ? 800 : 1500));
+    // Wrong answers wait for the child to type the answer (TypeTheAnswer -> advance).
+    if (ok) timers.current.push(setTimeout(advance, 800));
   };
+
+  const wrongPick = picked !== null && picked !== q.answer;
 
   return (
     <View style={st.root}>
@@ -117,6 +124,9 @@ export default function NumberNinja(props: GameProps) {
             {q.emoji ? <Text style={st.emojis}>{Array(q.answer).fill(q.emoji).join(' ')}</Text> : null}
             <Text style={st.qText}>{q.text}</Text>
           </Animated.View>
+          {wrongPick ? (
+            <TypeTheAnswer answer={String(q.answer)} question={q.text} onDone={advance} />
+          ) : (
           <View style={st.grid}>
             {q.options.map((o, i) => {
               const state = picked === null ? 'idle' : o === q.answer ? 'right' : o === picked ? 'wrong' : 'dim';
@@ -129,6 +139,7 @@ export default function NumberNinja(props: GameProps) {
               );
             })}
           </View>
+          )}
           <Text style={[st.msg, { color: picked === q.answer ? colors.mint : colors.primary }]}>{msg || ' '}</Text>
         </ScrollView>
       </View>

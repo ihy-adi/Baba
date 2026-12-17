@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import { one, all, run, now, tx } from './db.js';
 import { hashPassword, verifyPassword, sign, authMiddleware, requireAdult, requireChild } from './auth.js';
+import { arena } from './arena.js';
 import { updateRating, ratingToLevel, mastery, xpForSession, levelFromXp, attentionMetrics } from './learning.js';
 
 const DAY = 86400000;
@@ -327,5 +328,7 @@ app.get('/api/competitions', wrap((req) => {
       top: top.map((t, i) => ({ rank: i + 1, ...t, isMe: t.id === req.auth?.cid })), myBest: mine?.best_score ?? null, myRank };
   });
 }));
+
+app.use('/api/arena', arena);
 
 app.use((_req, res) => res.status(404).json({ error: 'Not found' }));

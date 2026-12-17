@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Text, View, Pressable, StyleSheet, TextInput, Modal } from 'react-native';
-import type { Route } from '../../App';
+import { Route, useNav } from '../../App';
 import { api, Game, Competition } from '../api';
 import { useSession } from '../session';
 import { Screen, Card, H1, H2, Muted, Bar, Pill, Loading, Button } from '../ui';
@@ -11,6 +11,7 @@ type Tab = 'play' | 'ranks' | 'compete';
 
 export default function KidHome({ go }: { go: (r: Route) => void }) {
   const s = useSession();
+  const nav = useNav();
   const [tab, setTab] = useState<Tab>('play');
   const [home, setHome] = useState<any>(null);
   const [gate, setGate] = useState(false);
@@ -49,6 +50,16 @@ export default function KidHome({ go }: { go: (r: Route) => void }) {
           ))}
         </View>
 
+        {home.minutesLeft > 0 && tab === 'play' && (
+          <Pressable onPress={() => go({ name: 'arena' })} style={({ pressed }) => [styles.arena, { transform: [{ scale: pressed ? 0.98 : 1 }] }]}>
+            <Text style={{ fontSize: 44 }}>🎈🐉</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: '#fff', fontSize: 22, fontWeight: '900' }}>Arena: 1v1 math races</Text>
+              <Text style={{ color: '#ffffffdd', fontWeight: '700' }}>Balloon Race and Dragon Dash. Play a friend or find a player. Win trophies!</Text>
+            </View>
+            <Text style={{ color: '#fff', fontSize: 28, fontWeight: '900' }}>›</Text>
+          </Pressable>
+        )}
         {home.minutesLeft <= 0 ? <BreakCard name={c.nickname} /> : tab === 'play' ? <PlayTab age={c.age} go={go} /> : null}
         {tab === 'ranks' && <RanksTab region={c.region} />}
         {tab === 'compete' && <CompeteTab go={go} age={c.age} canPlay={home.minutesLeft > 0} />}
@@ -57,7 +68,7 @@ export default function KidHome({ go }: { go: (r: Route) => void }) {
           <Muted>🔒 Grown-ups</Muted>
         </Pressable>
       </Screen>
-      <ParentGate visible={gate} onClose={() => setGate(false)} onPass={() => { s.setChild(null, null); go({ name: 'parentHome' }); }} />
+      <ParentGate visible={gate} onClose={() => setGate(false)} onPass={() => { s.setChild(null, null); nav.reset({ name: 'parentHome' }); }} />
     </View>
   );
 }
@@ -209,6 +220,7 @@ function ParentGate({ visible, onClose, onPass }: { visible: boolean; onClose: (
 }
 
 const styles = StyleSheet.create({
+  arena: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: '#FF7A45', borderRadius: 24, padding: 16, marginBottom: 16, ...shadow },
   header: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.primary, borderRadius: 26, padding: 18, ...shadow },
   tab: { flex: 1, backgroundColor: '#fff', borderRadius: 16, paddingVertical: 12, alignItems: 'center', ...shadow },
   tabText: { fontWeight: '900', color: colors.ink, fontSize: 16 },
